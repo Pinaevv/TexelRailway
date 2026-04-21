@@ -1,0 +1,19 @@
+RewriteEngine On
+
+# Canonical URL: redirect direct .php requests to extensionless URLs (GET/HEAD only).
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php(?:[?\s]|$) [NC]
+RewriteCond %1 !^index$ [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# Optional canonical root.
+RewriteRule ^index/?$ / [R=301,L]
+
+# Do not rewrite existing files or directories.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Internally map extensionless URLs to .php when such file exists.
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [L,QSA]
